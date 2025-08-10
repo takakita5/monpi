@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NTT門扉番号（Web版・テーブル）</title>
+  <style>
+    :root{ --bg:#f7f7f9; --fg:#111; --muted:#6b7280; --card:#fff; --line:#e5e7eb; --brand:#2563eb; --brand-weak:#dbeafe; }
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans JP",sans-serif}
+    .wrap{max-width:980px;margin:0 auto;padding:16px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+    h1{font-size:18px;margin:0;font-weight:700}
+    .toolbar{display:flex;gap:8px;align-items:center}
+    .toolbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+    .section{margin:10px 0}
+    .label{font-size:12px;color:var(--muted);margin:0 4px 6px}
+    .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .pill{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#f3f4f6;cursor:pointer;user-select:none}
+    .pill.active{border-color:var(--brand);background:var(--brand-weak);color:#1d4ed8;font-weight:600}
+    .search{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+    .search input{flex:1;border:0;outline:0;font-size:16px}
+    table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    thead th{background:#f8fafc;text-align:left;font-size:12px;color:var(--muted);padding:10px;border-bottom:1px solid var(--line)}
+    tbody td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+    tbody tr:last-child td{border-bottom:0}
+    .nm{font-weight:700}
+    .in{width:100%;max-width:220px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:15px}
+    .small{font-size:12px;color:var(--muted)}
+    .empty{opacity:.7;text-align:center;margin:24px 0}
+    @media (max-width:640px){
+      .in{max-width:none}
+      thead{display:none}
+      table, tbody, tr, td{display:block;width:100%}
+      tbody td{border-bottom:0;padding:6px 10px}
+      tbody tr{border-bottom:1px solid var(--line);padding:8px 0}
+      .td-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>NTT門扉番号（Web版・テーブル）</h1>
+      <div class="toolbar">
+        <button id="backupBtn">バックアップ</button>
+        <button id="restoreBtn">復元</button>
+        <input type="file" id="fileInput" accept="application/json" hidden>
+      </div>
+    </header>
+
+    <div class="section">
+      <div class="label">行</div>
+      <div class="bar" id="gyouBar"></div>
+    </div>
+
+    <div class="section">
+      <div class="label">段（選んだ行のかな）</div>
+      <div class="bar" id="subBar"></div>
+    </div>
+
+    <div class="section">
+      <div class="search"><input id="q" placeholder="ビル名・番号で検索" /></div>
+    </div>
+
+    <div id="tableWrap"></div>
+    <div class="empty" id="empty" hidden>該当なし</div>
+  </div>
+
+  <!-- 既定データ（初回自動投入用） -->
+  <script id="defaultStore" type="application/json">{"加木屋電話交換所": {"gate": "1249", "other": ""}, "覚王山ビル": {"gate": "1379", "other": "0529"}, "笠寺ビル ＡB棟": {"gate": "3560", "other": "0529"}, "春日井ビル": {"gate": "0123", "other": "0568"}, "勝川ビル": {"gate": "1469", "other": "0568"}, "金山ビル 旧棟": {"gate": "0123", "other": "0529"}, "金山ビル 新棟": {"gate": "0123", "other": "0529"}, "蟹江ビル": {"gate": "0567", "other": "0586"}, "上郷電話交換所": {"gate": "3840", "other": "0567"}, "神山ビル": {"gate": "0586", "other": "0586"}, "上横須賀電話交換所": {"gate": "3840", "other": "0567"}, "亀崎電話交換所": {"gate": "1280", "other": ""}, "刈谷ビル": {"gate": "3840", "other": "0567"}, "河合電話交換所": {"gate": "3840", "other": ""}, "川島電話交換所": {"gate": "0586", "other": "0586"}, "菊井ビル": {"gate": "0123", "other": "0529"}, "木曽川ビル": {"gate": "0586", "other": "0586"}, "北崎無線中継所": {"gate": "1249", "other": ""}, "木場電話交換所": {"gate": "0567", "other": "0586"}, "京ヶ峰無線中継所": {"gate": "3840", "other": "0564"}, "吉良電話交換所": {"gate": "3840", "other": "0567"}, "久米無線中継所": {"gate": "1249", "other": "0569"}, "高蔵寺電話交換所": {"gate": "0123", "other": "0568"}, "高蔵寺ビル": {"gate": "0123", "other": "0568"}, "幸田電話交換所": {"gate": "3840", "other": ""}, "江南ビル": {"gate": "0587", "other": "0586"}, "小鈴谷電話交換所": {"gate": "1480", "other": ""}, "小牧ビル": {"gate": "0123", "other": "0568"}, "小牧桜井ビル": {"gate": "0123", "other": "0568"}, "佐織ビル": {"gate": "0567", "other": ""}, "境電話交換所": {"gate": "3840", "other": "0567"}, "坂下電話交換所": {"gate": "1359", "other": "0568"}, "佐久島電話交換所": {"gate": "3840", "other": "0567"}, "桜井電話交換所": {"gate": "3840", "other": "0567"}, "笹島ビルＡ棟": {"gate": "5610", "other": ""}, "猿投電話交換所": {"gate": "3840", "other": "0567"}, "志段味電話交換所": {"gate": "2489", "other": "0529"}, "品野電話交換所": {"gate": "1379", "other": ""}, "篠岡電話交換所": {"gate": "0123", "other": "0568"}, "篠島電話交換所": {"gate": "1250", "other": ""}, "下之一色ビル": {"gate": "2450", "other": "0529"}, "下山電話交換所": {"gate": "3840", "other": "0567"}, "浄心ビル": {"gate": "5610", "other": "0529"}, "昭和橋洞道": {"gate": "", "other": ""}, "新川清洲ビル": {"gate": "0524", "other": "0586"}, "新郊中継室": {"gate": "", "other": ""}, "新栄洞道": {"gate": "1478", "other": ""}, "新東洞道": {"gate": "1478", "other": ""}, "瀬戸陶栄ビル": {"gate": "0561", "other": "0529"}, "祖父江電話交換所": {"gate": "0587", "other": "0586"}, "代官町ビル": {"gate": "", "other": ""}, "大同ビル": {"gate": "3560", "other": "0529"}, "高浜電話交換所": {"gate": "3840", "other": "0567"}, "滝子ビル": {"gate": "1379", "other": "0529"}, "武豊ビル": {"gate": "1249", "other": "0569"}, "田原ビル": {"gate": "3840", "other": "0532"}, "千種第二ビル": {"gate": "1379", "other": "0529"}, "知多ビル": {"gate": "1249", "other": "0569"}, "知立ビル": {"gate": "3840", "other": "0567"}, "作手無線中継所": {"gate": "3840", "other": "0532"}, "津島藤浪ビル": {"gate": "0587", "other": "0586"}, "天白ビルＡ棟": {"gate": "1280", "other": "0529"}, "東郷電話交換所": {"gate": "1280", "other": ""}, "道徳ビル": {"gate": "3560", "other": "0529"}, "常磐電話交換所": {"gate": "3840", "other": ""}, "常滑ビル": {"gate": "1249", "other": "0569"}, "常滑電柱置場": {"gate": "", "other": ""}, "富岡電話交換所": {"gate": "3840", "other": "0532"}, "豊明ビル": {"gate": "1239", "other": "0529"}, "豊田ビル": {"gate": "3840", "other": "0567"}, "豊田寿ビル": {"gate": "3840", "other": "0567"}, "豊田駒場電話交換所": {"gate": "3840", "other": "0567"}, "豊田高岡ビル": {"gate": "3840", "other": "0567"}, "豊田高上ビル": {"gate": "3840", "other": "0567"}, "豊田高上管路敷地": {"gate": "3840", "other": "0567"}, "豊富電話交換所": {"gate": "3840", "other": ""}, "豊橋ビル１棟": {"gate": "3840", "other": "0532"}, "豊橋花田電話交換所": {"gate": "6273", "other": "0532"}, "豊浜電話交換所": {"gate": "1250", "other": ""}, "豊山電話交換所": {"gate": "0123", "other": "0568"}, "中ビル": {"gate": "3579", "other": "0529"}, "中川ビル": {"gate": "1230", "other": "0529"}, "長久手電話交換所": {"gate": "0561", "other": ""}, "仲田洞道": {"gate": "3578", "other": ""}, "中村ビル": {"gate": "1560", "other": "0529"}, "名古屋港ビル": {"gate": "1370", "other": "0529"}, "鍋田電話交換所": {"gate": "0567", "other": ""}, "鳴子第二ビル": {"gate": "1239", "other": ""}, "南栄ビル": {"gate": "3840", "other": "0532"}, "西尾寄住ビル": {"gate": "3840", "other": "0567"}, "西春ビル": {"gate": "0248", "other": "0568"}, "日進電話交換所Ａ棟": {"gate": "1280", "other": ""}, "布池第一ビル": {"gate": "3480", "other": "0529"}, "野間電話交換所": {"gate": "1249", "other": ""}, "則武ビル": {"gate": "0123", "other": "0529"}, "萩原電話交換所": {"gate": "0586", "other": "0586"}, "羽黒電話交換所": {"gate": "0123", "other": "0568"}, "幡豆電話交換所": {"gate": "3840", "other": "0567"}, "八開電話交換所": {"gate": "0567", "other": ""}, "八番町洞道": {"gate": "", "other": ""}, "半田ビル": {"gate": "1249", "other": "0569"}, "半田旭町ビル": {"gate": "1249", "other": ""}, "東阿野電話交換所": {"gate": "1239", "other": "0529"}, "東浦ビル": {"gate": "1249", "other": "0569"}, "東山ビル": {"gate": "1267", "other": "0529"}, "尾西ビル": {"gate": "0586", "other": "0586"}, "日間賀電話交換所": {"gate": "1480", "other": ""}, "氷室ビル": {"gate": "3560", "other": ""}, "平手電話交換所": {"gate": "1239", "other": "0529"}, "広小路ビル": {"gate": "", "other": ""}, "富木島社宅跡地": {"gate": "", "other": ""}, "藤岡電話交換所": {"gate": "3840", "other": "0567"}, "藤川電話交換所": {"gate": "3840", "other": ""}, "扶桑電話交換所": {"gate": "0587", "other": "0586"}, "平坂電話交換所": {"gate": "3840", "other": "0567"}, "平和電話交換所": {"gate": "0567", "other": "0586"}, "碧南ビル ２棟": {"gate": "3840", "other": "0567"}, "鳳来大野電話交換所": {"gate": "3840", "other": "0532"}, "星ヶ丘洞道": {"gate": "", "other": ""}, "保見電話交換所": {"gate": "3840", "other": "0567"}, "第二本宮山無線中継所": {"gate": "3840", "other": "0532"}, "松平電話交換所": {"gate": "3840", "other": "0567"}, "万場電話交換所": {"gate": "2450", "other": ""}, "水野電話交換所": {"gate": "1379", "other": ""}, "瑞穂通ビルＡB棟": {"gate": "1379", "other": "0529"}, "緑ビル": {"gate": "1239", "other": "0529"}, "南海部電話交換所": {"gate": "0567", "other": "0586"}, "南知多ビル": {"gate": "1467", "other": "0569"}, "美浜電話交換所": {"gate": "1250", "other": ""}, "宮田電話交換所": {"gate": "0587", "other": "0586"}, "三好電話交換所": {"gate": "3840", "other": "0567"}, "三好ケ丘電話交換所": {"gate": "3840", "other": "0567"}, "六ツ美電話交換所": {"gate": "3840", "other": ""}, "室場電話交換所": {"gate": "3840", "other": "0567"}, "明治電話交換所": {"gate": "3840", "other": "0567"}, "名東ビルＡ棟": {"gate": "1379", "other": "0529"}, "守山ビルＡ棟": {"gate": "2489", "other": "0529"}, "師崎電話交換所": {"gate": "0569", "other": ""}, "八事ビル": {"gate": "1280", "other": "0529"}, "矢田ビル": {"gate": "3580", "other": "0529"}, "弥富ビル": {"gate": "0567", "other": "0586"}, "矢作電話交換所": {"gate": "3840", "other": "0564"}, "山田ビル": {"gate": "1560", "other": "0529"}, "愛知野田電話交換所": {"gate": "3840", "other": "0532"}, "愛知宮崎電話交換所": {"gate": "3840", "other": ""}, "赤羽根電話交換所": {"gate": "3840", "other": "0532"}, "阿久比電話交換所": {"gate": "1249", "other": ""}, "浅井電話交換所": {"gate": "0586", "other": "0586"}, "足助電話交換所": {"gate": "3840", "other": ""}, "味鋺ビル": {"gate": "2489", "other": "0529"}, "海部ビル": {"gate": "0524", "other": "0586"}, "安城ビル": {"gate": "3840", "other": "0567"}, "安城明治本町ビル": {"gate": "3840", "other": "0567"}, "石野電話交換所": {"gate": "3840", "other": "0567"}, "伊勢山洞道": {"gate": "", "other": ""}, "猪高ビル": {"gate": "カード", "other": "0529"}, "板山電話交換所": {"gate": "1249", "other": ""}, "一宮ビル": {"gate": "0586", "other": "0586"}, "一宮中島通ビル": {"gate": "0586", "other": "0586"}, "一宮羽根ビル": {"gate": "0586", "other": "0586"}, "一宮分室跡地": {"gate": "", "other": ""}, "一色電話交換所": {"gate": "3840", "other": "0567"}, "稲永電話交換所": {"gate": "3560", "other": "0529"}, "稲沢ビル": {"gate": "0587", "other": "0586"}, "稲葉地ビル": {"gate": "1560", "other": "0529"}, "犬山ビル": {"gate": "1359", "other": "0568"}, "猪子石ビル": {"gate": "1379", "other": "0529"}, "今村電話交換所": {"gate": "3840", "other": "0567"}, "伊良湖岬電話交換所": {"gate": "3840", "other": "0532"}, "岩倉ビル": {"gate": "0587", "other": "0586"}, "岩津電話交換所": {"gate": "3840", "other": ""}, "上野町ビル": {"gate": "1239", "other": "0529"}, "永和電話交換所": {"gate": "0524", "other": "0586"}, "大口電話交換所": {"gate": "0587", "other": "0586"}, "大曽根ビル": {"gate": "2489", "other": "0529"}, "大府ビル": {"gate": "1249", "other": "0529"}, "大府市地下管路敷地": {"gate": "", "other": ""}, "大森電話交換所": {"gate": "2489", "other": ""}, "岡崎ビル": {"gate": "3840", "other": "0564"}, "岡崎羽根ビル": {"gate": "3840", "other": "0564"}, "小渡電話交換所": {"gate": "3840", "other": "0567"}, "小原電話交換所": {"gate": "3840", "other": ""}, "尾張旭ビル": {"gate": "0137", "other": ""}, "尾張大野ビル": {"gate": "1249", "other": ""}, "尾張横須賀ビル": {"gate": "1249", "other": "0529"}, "笠寺ビル": {"gate": "3560", "other": "0529"}, "金山ビル": {"gate": "0123", "other": "0529"}, "笹島ビル": {"gate": "5610", "other": ""}, "天白ビル": {"gate": "1280", "other": "0529"}, "豊橋ビル": {"gate": "3840", "other": "0532"}, "日進電話交換所": {"gate": "1280", "other": ""}, "碧南ビル": {"gate": "3840", "other": "0567"}, "瑞穂通ビル": {"gate": "1379", "other": "0529"}, "南海部電話": {"gate": "0567", "other": "0586"}, "名東ビル": {"gate": "1379", "other": "0529"}, "守山ビル": {"gate": "2489", "other": "0529"}, "矢合電話交換所": {"gate": "0587", "other": "0586"}}</script>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => { try { initApp(); } catch(e) { console.error(e); alert('初期化エラー: '+ e.message); } });
+
+  function initApp(){
+    function rc(el){ if(!el) return; while(el.firstChild) el.removeChild(el.firstChild); }
+
+    // 初期データ（かな別の名称リスト）
+    const INITIALS_MAP = {
+      "ア": ["愛知野田電話交換所","愛知宮崎電話交換所","赤羽根電話交換所","阿久比電話交換所","浅井電話交換所","味鋺ビル","足助電話交換所","海部ビル","安城ビル","安城明治本町ビル"],
+      "イ": ["石野電話交換所","伊勢山洞道","猪高ビル","板山電話交換所","一宮ビル","一宮中島通ビル","一宮羽根ビル","一色電話交換所","稲永電話交換所 ","稲沢ビル","稲葉地ビル ","犬山ビル","猪子石ビル","今村電話交換所","伊良湖岬電話交換所","岩倉ビル","岩津電話交換所"],
+      "ウ": ["上野町"],
+      "エ": ["永和電話交換所"],
+      "オ": ["大口電話交換所","大曽根ビル","大府ビル","大森電話交換所","岡崎ビル ","岡崎羽根ビル","小渡電話交換所","小原電話交換所","尾張旭ビル ","尾張大野ビル","尾張横須賀ビル "],
+      "カ": ["加木屋電話交換所","覚王山ビル","笠寺ビル","春日井ビル","勝川ビル","金山ビル","蟹江ビル","上郷電話交換所 ","神山ビル","上横須賀電話交換所","亀崎電話交換所","刈谷ビル","河合電話交換所","川島電話交換所 "],
+      "キ": ["菊井ビル ","木曽川ビル","北崎無線中継所","木場電話交換所","京ヶ峰無線中継所","吉良電話交換所"],
+      "ク": ["久米無線中継所 "],
+      "ケ": [],
+      "コ": ["高蔵寺電話交換所","高蔵寺ビル","幸田電話交換所","江南ビル","小鈴谷電話交換所","小牧ビル","小牧桜井ビル "],
+      "サ": ["佐織ビル","境電話交換所","坂下電話交換所","佐久島電話交換所","桜井電話交換所","笹島ビル","猿投電話交換所"],
+      "シ": ["志段味電話交換所","品野電話交換所","篠岡電話交換所","篠島電話交換所","下之一色ビル ","下山電話交換所","浄心ビル ","昭和橋洞道","新川清洲ビル","新郊中継室","新栄洞道","新東洞道"],
+      "ス": [],
+      "セ": ["瀬戸陶栄ビル"],
+      "ソ": ["祖父江電話交換所"],
+      "タ": ["代官町ビル ","大同ビル","高浜電話交換所","滝子ビル ","武豊ビル","田原ビル"],
+      "チ": ["千種第二ビル","知多ビル","知立ビル"],
+      "ツ": ["作手無線中継所","津島藤浪ビル "],
+      "テ": ["天白ビル"],
+      "ト": ["東郷電話交換所","道徳ビル ","常磐電話交換所","常滑ビル ","常滑電柱置場","富岡電話交換所 ","豊明ビル","豊田ビル","豊田寿ビル","豊田駒場電話交換所 ","豊田高岡ビル ","豊田高上ビル","豊富電話交換所","豊橋ビル","豊橋花田電話交換所","豊浜電話交換所","豊山電話交換所"],
+      "ナ": ["中ビル ","中川ビル ","長久手電話交換所","仲田洞道","中村ビル ","名古屋港ビル ","鍋田電話交換所","鳴子第二ビル ","南栄ビル"],
+      "ニ": ["西尾寄住ビル","西春ビル ","日進電話交換所"],
+      "ヌ": [], "ネ": [],
+      "ノ": ["野間電話交換所 ","則武ビル "],
+      "ハ": ["萩原電話交換所","羽黒電話交換所 ","幡豆電話交換所","八開電話交換所","八番町洞道","半田ビル"],
+      "ヒ": ["東阿野電話交換所","東浦ビル ","東山ビル","尾西ビル ","日間賀電話交換所","氷室ビル","平手電話交換所","広小路ビル"],
+      "フ": ["藤岡電話交換所","藤川電話交換所 ","扶桑電話交換所"],
+      "ヘ": ["平坂電話交換所 ","平和電話交換所","碧南ビル"],
+      "ホ": ["鳳来大野電話交換所 ","保見電話交換所 ","第二本宮山無線中継所"],
+      "マ": ["松平電話交換所 ","万場電話交換所 "],
+      "ミ": ["水野電話交換所","瑞穂通ビル","緑ビル ","南海部電話交換所","南知多ビル","美浜電話交換所","宮田電話交換所","三好電話交換所","三好ケ丘電話交換所"],
+      "ム": ["六ツ美電話交換所","室場電話交換所"],
+      "メ": ["明治電話交換所","名東ビル"],
+      "モ": ["守山ビル","師崎電話交換所"],
+      "ヤ": ["八事ビル","矢田ビル","弥富ビル","矢作電話交換所","山田ビル ","矢合電話交換所"],
+      "ユ": [], "ヨ": [], "ラ": [], "リ": [], "ル": [], "レ": [], "ロ": [], "ワ": [], "ヲ": [], "ン": []
+    };
+
+    // 上段と下段（連動）
+    const GYOU_LIST = ["あ","か","さ","た","な","は","ま","や"];
+    const SUB_MAP = {
+      "あ": [["ア","あ"],["イ","い"],["ウ","う"],["エ","え"],["オ","お"]],
+      "か": [["カ","か"],["キ","き"],["ク","く"],["ケ","け"],["コ","こ"]],
+      "さ": [["サ","さ"],["シ","し"],["ス","す"],["セ","せ"],["ソ","そ"]],
+      "た": [["タ","た"],["チ","ち"],["ツ","つ"],["テ","て"],["ト","と"]],
+      "な": [["ナ","な"],["ニ","に"],["ヌ","ぬ"],["ネ","ね"],["ノ","の"]],
+      "は": [["ハ","は"],["ヒ","ひ"],["フ","ふ"],["ヘ","へ"],["ホ","ほ"]],
+      "ま": [["マ","ま"],["ミ","み"],["ム","む"],["メ","め"],["モ","も"]],
+      "や": [["ヤ","や"],["ユ","ゆ"],["ヨ","よ"]],
+    };
+
+    // 状態
+    const state = { gyou: GYOU_LIST[0], sub: SUB_MAP["あ"][0][0], q: "", store: loadStore() };
+
+    // 参照
+    const gyouBar = document.getElementById('gyouBar');
+    const subBar  = document.getElementById('subBar');
+    const tableWrap = document.getElementById('tableWrap');
+    const emptyEl = document.getElementById('empty');
+    const qEl = document.getElementById('q');
+
+    // タブ描画
+    function renderGyou(){
+      rc(gyouBar);
+      for(const g of GYOU_LIST){
+        const b = document.createElement('button');
+        b.type='button'; b.className='pill' + (state.gyou===g?' active':''); b.textContent=g;
+        b.onclick=()=>{ state.gyou=g; const arr = SUB_MAP[g]||[]; state.sub = arr.length? arr[0][0] : null; renderGyou(); renderSub(); renderTable(); };
+        gyouBar.appendChild(b);
+      }
+    }
+    function renderSub(){
+      rc(subBar);
+      const items = SUB_MAP[state.gyou] || [];
+      for(const [katakana, hira] of items){
+        const b = document.createElement('button');
+        b.type='button'; b.className='pill' + (state.sub===katakana?' active':''); b.textContent=hira;
+        b.onclick=()=>{ state.sub=katakana; renderSub(); renderTable(); };
+        subBar.appendChild(b);
+      }
+    }
+
+    // 行データ
+    function getRows(){
+      if(!state.sub) return [];
+      const names = (INITIALS_MAP[state.sub]||[]).map(s=>s.trim()).filter(Boolean);
+      const q = state.q.trim();
+      return names.map(name=>({ name, gate:(state.store[name]?.gate)||"", other:(state.store[name]?.other)||"" }))
+                  .filter(r=> !q || r.name.includes(q) || r.gate.includes(q) || r.other.includes(q));
+    }
+
+    // 表
+    function renderTable(){
+      const rows = getRows();
+      rc(tableWrap);
+      if(!rows.length){ emptyEl.hidden=false; return; }
+      emptyEl.hidden=true;
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      thead.innerHTML = '<tr><th style="width:45%">ビル名</th><th style="width:27%">門扉番号</th><th style="width:28%">その他番号</th></tr>';
+      table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      for(const r of rows){
+        const tr = document.createElement('tr');
+        const tdName = document.createElement('td'); tdName.innerHTML = `<div class="nm">${r.name}</div>`;
+        const tdGate = document.createElement('td'); const in1=document.createElement('input'); in1.className='in'; in1.placeholder='例: A-101'; in1.value=r.gate; in1.oninput=()=>saveField(r.name,'gate',in1.value); tdGate.appendChild(in1); const hint1=document.createElement('div'); hint1.className='small'; hint1.textContent='保存は自動'; tdGate.appendChild(hint1);
+        const tdOther = document.createElement('td'); const in2=document.createElement('input'); in2.className='in'; in2.placeholder='任意の番号'; in2.value=r.other; in2.oninput=()=>saveField(r.name,'other',in2.value); tdOther.appendChild(in2);
+        tr.appendChild(tdName); tr.appendChild(tdGate); tr.appendChild(tdOther); tbody.appendChild(tr);
+      }
+      table.appendChild(tbody); tableWrap.appendChild(table);
+    }
+
+    // 検索
+    qEl.addEventListener('input', e=>{ state.q = e.target.value || ''; renderTable(); });
+
+    // 保存ロジック（初回は defaultStore を流し込む）
+    function loadStore(){
+      try { const raw = localStorage.getItem('gateStore'); if (raw) return JSON.parse(raw); } catch{}
+      try { const el = document.getElementById('defaultStore'); if (el && el.textContent && el.textContent.trim()) { const def = JSON.parse(el.textContent); localStorage.setItem('gateStore', JSON.stringify(def)); return def; } } catch{}
+      return {};
+    }
+    function saveStore(o){ localStorage.setItem('gateStore', JSON.stringify(o)); }
+    function saveField(name,key,val){ const cur = state.store[name]||{gate:'',other:''}; cur[key]=(val||'').trim(); state.store[name]=cur; saveStore(state.store); }
+
+    // バックアップ/復元
+    const backupBtn = document.getElementById('backupBtn');
+    const restoreBtn = document.getElementById('restoreBtn');
+    const fileInput = document.getElementById('fileInput');
+    backupBtn.onclick = ()=>{ const blob = new Blob([JSON.stringify(state.store,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='gateStore-backup.json'; a.click(); URL.revokeObjectURL(a.href); };
+    restoreBtn.onclick = ()=> fileInput.click();
+    fileInput.onchange = ()=>{ const f=fileInput.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); if(o && typeof o==='object'){ state.store=o; saveStore(state.store); renderTable(); } }catch{ alert('読み込みに失敗しました'); } }; r.readAsText(f); fileInput.value=''; };
+
+    // 初期描画
+    renderGyou(); renderSub(); renderTable();
+  }
+  </script>
+</body>
+</html>
